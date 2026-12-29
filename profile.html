@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>My Profile | HAWKS VERSE</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Orbitron:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .topbar{width:min(1180px,calc(100% - 32px));margin:0 auto;padding:18px 0;display:flex;justify-content:space-between;align-items:center;gap:14px}
+  .topbar .logo{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;font-family:Orbitron,sans-serif;font-weight:800;letter-spacing:.04em}
+  .topbar .logo img{width:46px;height:46px;border-radius:10px;object-fit:cover}
+  .topbar .logo b{color:#d7b65c}
+  .back{text-decoration:none;color:inherit;opacity:.85;font-weight:700;letter-spacing:.02em}
+  .wrap{width:min(980px,calc(100% - 24px));margin:0 auto;padding:18px 0 70px}
+  .who{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+  .who img{width:54px;height:54px;border-radius:50%;object-fit:cover;background:#1a2236}
+  .who .name{font-family:Orbitron,sans-serif;font-weight:700;font-size:1.15rem}
+  .who .mail{opacity:.7;font-size:.9rem}
+  .who button{margin-left:auto}
+  .panel{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08);border-radius:18px;padding:20px;margin-bottom:18px}
+  .panel h2{font-family:Orbitron,sans-serif;font-size:.95rem;letter-spacing:.08em;margin:0 0 14px}
+  .panel .hint{opacity:.7;font-size:.9rem;margin:-6px 0 14px;line-height:1.5}
+  .msg{margin-top:12px;min-height:1.2em;line-height:1.5}
+  .msg.ok{color:#6fe3a1}.msg.bad{color:#ff7d7d}
+  .reg{border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:rgba(0,0,0,.18)}
+  .reg-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+  .reg-name{font-weight:700;font-size:1.05rem}
+  .chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:.72rem;font-weight:800;letter-spacing:.06em;background:rgba(127,184,255,.15);color:#9fc9ff}
+  .chip.status{background:rgba(215,182,92,.15);color:#e6c870}
+  .reg-meta{opacity:.75;font-size:.9rem;margin-top:6px;line-height:1.6}
+  .reg-group{margin-top:10px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.12)}
+  .reg-group strong{font-size:1.05rem}
+  .mate{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+  .empty{opacity:.7;padding:6px 0}
+  .btn.small{padding:10px 16px;font-size:.85rem}
+  .btn.ghost{color:#fff;background:transparent;border:1px solid rgba(255,255,255,.35)}
+  .btn.ghost:hover{background:rgba(255,255,255,.08)}
+  @media(max-width:700px){.who button{margin-left:0}.mate{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="logo" href="index.html"><img src="assets/hawks-verse-logo.png" alt="HAWKS VERSE"><span>HAWKS <b>VERSE</b></span></a>
+  <a class="back" href="index.html">← BACK TO HOME</a>
+</header>
+
+<main class="wrap" id="app" hidden>
+  <div class="who">
+    <img id="avatar" alt="" hidden>
+    <div>
+      <div class="name" id="userName">Player</div>
+      <div class="mail" id="userEmail"></div>
+    </div>
+    <button class="btn ghost small" id="logoutBtn" type="button">LOG OUT</button>
+  </div>
+
+  <section class="panel">
+    <h2>MY REGISTRATIONS</h2>
+    <div id="regList"><div class="empty">Loading...</div></div>
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap">
+      <a class="btn primary small" href="register.html">REGISTER SQUAD →</a>
+      <a class="btn ghost small" href="register-solo.html">REGISTER SOLO →</a>
+    </div>
+  </section>
+
+  <section class="panel">
+    <h2>MY PLAYER PROFILE</h2>
+    <p class="hint">Saved once, used to fill registration forms automatically. Only you can see this.</p>
+    <form id="profileForm" novalidate>
+      <div class="form-grid">
+        <input id="pName" placeholder="Your In-Game Name" maxlength="60">
+        <input id="pUid" placeholder="Your UID" inputmode="numeric" maxlength="20">
+        <input id="pMobile" placeholder="Mobile Number (10 digits)" type="tel" inputmode="numeric" maxlength="15">
+      </div>
+      <div class="register-section-title" style="margin:16px 0 10px;font-family:Orbitron,sans-serif;font-size:.8rem;letter-spacing:.08em;opacity:.85">SQUAD TEAMMATES (OPTIONAL)</div>
+      <div id="mates"></div>
+      <button class="btn primary form-submit" type="submit" id="saveBtn" style="margin-top:14px">SAVE PROFILE</button>
+      <div class="msg" id="profileMsg" role="status"></div>
+    </form>
+  </section>
+
+  <section class="panel">
+    <h2>ADD AN OLD REGISTRATION</h2>
+    <p class="hint">Registered earlier without logging in? Enter the Registration ID and the mobile number used (IGL mobile for squads) to add it here.</p>
+    <form id="claimForm">
+      <div class="form-grid">
+        <input id="cId" placeholder="Registration ID (HV-FM-001)" required>
+        <input id="cMobile" placeholder="Mobile Number used" type="tel" inputmode="numeric" required>
+      </div>
+      <button class="btn ghost form-submit" type="submit" style="margin-top:12px">ADD REGISTRATION</button>
+      <div class="msg" id="claimMsg" role="status"></div>
+    </form>
+  </section>
+
+  <p style="opacity:.6;font-size:.85rem">To change details of a registration, use "Edit your registration" on the <a href="index.html#edit-registration" style="color:#7fb8ff">home page</a>. <a href="privacy.html" style="color:#7fb8ff">Privacy Policy</a></p>
+</main>
+
+<div class="wrap" id="loading"><div class="panel">Loading your profile...</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="auth.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+function esc(v) {
+  return String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#039;");
+}
+function safeWhatsapp(v) {
+  try {
+    const u = new URL(String(v || "").trim());
+    if (u.protocol === "https:" && (u.hostname === "chat.whatsapp.com" || u.hostname === "whatsapp.com")) return u.href;
+  } catch (_) {}
+  return "";
+}
+function say(el, text, ok) { el.textContent = text; el.className = "msg " + (ok ? "ok" : "bad"); }
+
+function renderMates(mates) {
+  const box = $("mates");
+  box.innerHTML = "";
+  for (let i = 0; i < 3; i++) {
+    const row = document.createElement("div");
+    row.className = "mate";
+    row.innerHTML = '<input placeholder="Player ' + (i + 2) + ' In-Game Name" maxlength="60" data-k="name">' +
+                    '<input placeholder="Player ' + (i + 2) + ' UID" inputmode="numeric" maxlength="20" data-k="uid">';
+    row.querySelector('[data-k="name"]').value = (mates[i] && mates[i].name) || "";
+    row.querySelector('[data-k="uid"]').value = (mates[i] && mates[i].uid) || "";
+    box.appendChild(row);
+  }
+}
+
+async function loadRegistrations() {
+  const list = $("regList");
+  const { data, error } = await hvDb.rpc("my_registrations");
+  if (error) { list.innerHTML = '<div class="empty">Could not load registrations. Please refresh.</div>'; return; }
+  if (!data || !data.length) {
+    list.innerHTML = '<div class="empty">No registrations yet. Register for a tournament, or add an old one below.</div>';
+    return;
+  }
+  list.innerHTML = data.map(r => {
+    const status = String(r.status || "").replaceAll("_", " ").replace(/\b\w/g, c => c.toUpperCase());
+    const wa = safeWhatsapp(r.whatsapp_link);
+    let group = '<div class="reg-group opacity" style="opacity:.75">Group not published yet. Please check again later.</div>';
+    if (r.group_name) {
+      group = '<div class="reg-group"><div style="opacity:.7;font-size:.8rem;letter-spacing:.08em">YOUR GROUP</div><strong>' + esc(r.group_name) + '</strong>' +
+        (r.slot_number ? ' &nbsp;•&nbsp; Slot ' + esc(r.slot_number) + (r.max_slots ? '/' + esc(r.max_slots) : '') : '') +
+        (r.group_instructions ? '<div class="reg-meta">' + esc(r.group_instructions) + '</div>' : '') +
+        (wa ? '<div style="margin-top:10px"><a class="btn primary small" href="' + esc(wa) + '" target="_blank" rel="noopener">JOIN WHATSAPP GROUP →</a></div>'
+            : '<div class="reg-meta">WhatsApp link will be added by HAWKS VERSE.</div>') + '</div>';
+    }
+    return '<div class="reg"><div class="reg-top"><div class="reg-name">' + esc(r.display_name || "Registration") + '</div>' +
+      '<div><span class="chip">' + esc(String(r.reg_type || "").toUpperCase()) + '</span> <span class="chip status">' + esc(status) + '</span></div></div>' +
+      '<div class="reg-meta">' + esc(r.tournament_name || "Tournament") + ' &nbsp;•&nbsp; ID: <strong>' + esc(r.registration_id) + '</strong></div>' + group + '</div>';
+  }).join("");
+}
+
+async function init() {
+  if (!window.hvAuth) { $("loading").innerHTML = '<div class="panel">Login is not available right now.</div>'; return; }
+  const session = await hvAuth.getSession();
+  if (!session) { location.replace("login.html?next=profile.html"); return; }
+
+  const meta = session.user.user_metadata || {};
+  $("userName").textContent = meta.full_name || meta.name || "Player";
+  $("userEmail").textContent = session.user.email || "";
+  const pic = String(meta.avatar_url || meta.picture || "");
+  if (pic.startsWith("https://")) { $("avatar").src = pic; $("avatar").hidden = false; }
+
+  const profile = await hvAuth.getProfile();
+  $("pName").value = (profile && profile.in_game_name) || "";
+  $("pUid").value = (profile && profile.uid) || "";
+  $("pMobile").value = (profile && profile.mobile) || "";
+  renderMates((profile && Array.isArray(profile.teammates)) ? profile.teammates : []);
+
+  $("loading").hidden = true;
+  $("app").hidden = false;
+  loadRegistrations();
+
+  $("logoutBtn").onclick = async () => { await hvAuth.signOut(); location.replace("index.html"); };
+
+  $("profileForm").onsubmit = async e => {
+    e.preventDefault();
+    const msg = $("profileMsg");
+    const name = $("pName").value.trim();
+    const uid = $("pUid").value.trim();
+    const mobile = $("pMobile").value.trim();
+    if (uid && !/^[0-9]{1,20}$/.test(uid)) return say(msg, "UID must contain digits only.", false);
+    if (mobile && !/^[0-9]{10,15}$/.test(mobile)) return say(msg, "Mobile number must be 10 digits.", false);
+
+    const mates = [];
+    let bad = "";
+    document.querySelectorAll("#mates .mate").forEach((row, i) => {
+      const n = row.querySelector('[data-k="name"]').value.trim();
+      const u = row.querySelector('[data-k="uid"]').value.trim();
+      if (u && !/^[0-9]{1,20}$/.test(u)) bad = "Player " + (i + 2) + " UID must contain digits only.";
+      if (n || u) mates.push({ name: n, uid: u });
+    });
+    if (bad) return say(msg, bad, false);
+
+    $("saveBtn").disabled = true;
+    const { error } = await hvDb.from("player_profiles").upsert({
+      user_id: session.user.id,
+      in_game_name: name || null,
+      uid: uid || null,
+      mobile: mobile || null,
+      teammates: mates,
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id" });
+    $("saveBtn").disabled = false;
+    if (error) return say(msg, "Could not save. Please check your details and try again.", false);
+    say(msg, "✓ Profile saved. Registration forms will now fill automatically.", true);
+  };
+
+  $("claimForm").onsubmit = async e => {
+    e.preventDefault();
+    const msg = $("claimMsg");
+    const id = $("cId").value.trim();
+    const mobile = $("cMobile").value.trim();
+    if (!id || !mobile) return;
+    const { data, error } = await hvDb.rpc("claim_registration", { p_registration_id: id, p_mobile: mobile });
+    if (error) return say(msg, "Something went wrong. Please try again.", false);
+    if (!data) return say(msg, "Registration ID or mobile number is incorrect, or it belongs to another account.", false);
+    say(msg, "✓ Registration added to your account.", true);
+    $("claimForm").reset();
+    loadRegistrations();
+  };
+}
+init();
+</script>
+</body>
+</html>
